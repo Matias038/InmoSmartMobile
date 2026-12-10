@@ -7,16 +7,22 @@ import android.view.View;
 import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
+
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.cardview.widget.CardView;
 import androidx.viewpager2.widget.ViewPager2;
+
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
-import androidx.appcompat.app.AppCompatDelegate;
 
 import java.util.ArrayList;
 import java.util.List;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -29,20 +35,19 @@ public class MainActivity extends AppCompatActivity {
     private Handler carruselHandler;
     private Runnable carruselRunnable;
 
-    // Vistas de Búsqueda y Categorías
     private CardView cardSearch;
-    private CardView cardCasas;
-    private CardView cardLotes;
-    private CardView cardAlquileres;
+    private ViewPager2 viewPagerPropiedades;
+    private TabLayout tabPropiedadesIndicator;
+    private InmueblesAdapter inmueblesAdapter;
+
+    private Handler propiedadesHandler;
+    private Runnable propiedadesRunnable;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO);
-
         setContentView(R.layout.activity_main);
-        setContentView(R.layout.activity_main);
-
 
         // Enlaza componentes con los ID del XML
         tvBannerSaludo = findViewById(R.id.tvBannerSaludo);
@@ -51,12 +56,20 @@ public class MainActivity extends AppCompatActivity {
         bottomNavigation = findViewById(R.id.bottomNavigation);
         viewPagerCarrusel = findViewById(R.id.viewPagerCarrusel);
         tabIndicator = findViewById(R.id.tabIndicator);
-
-        // Enlazar Tarjetas
         cardSearch = findViewById(R.id.cardSearch);
-        cardCasas = findViewById(R.id.cardCasas);
-        cardLotes = findViewById(R.id.cardLotes);
-        cardAlquileres = findViewById(R.id.cardAlquileres);
+        viewPagerPropiedades = findViewById(R.id.viewPagerPropiedades);
+        tabPropiedadesIndicator = findViewById(R.id.tabPropiedadesIndicator);
+
+        // Configuración del RecyclerView con tu adapter existente
+        inmueblesAdapter = new InmueblesAdapter(new ArrayList<>(),
+                R.layout.item_inmueble_carrusel);
+        viewPagerPropiedades.setAdapter(inmueblesAdapter);
+
+        new TabLayoutMediator(tabPropiedadesIndicator,
+                viewPagerPropiedades,
+                (tab, position) -> {}
+                ).attach();
+        cargarPropiedadesDesdeApi();
 
         // Configuración del carrusel con imágenes
         List<Integer> imagenesCarrusel = new ArrayList<>();
@@ -67,83 +80,42 @@ public class MainActivity extends AppCompatActivity {
 
         viewPagerCarrusel.setAdapter(new SliderAdapter(imagenesCarrusel));
 
-        // Conecta el indicador de puntos con el carrusel
         new TabLayoutMediator(tabIndicator, viewPagerCarrusel, (tab, position) -> {
         }).attach();
 
         iniciarAutoScroll(imagenesCarrusel.size());
 
-        // Recibimos los datos enviados desde LoginActivity
+        // Datos del usuario desde LoginActivity
         String usuario = getIntent().getStringExtra("Extra_USUARIO");
-
         if (usuario != null && !usuario.trim().isEmpty()) {
             tvUsuarioBienvenido.setText("¡Hola, " + usuario + "!");
-            // Círculo con la inicial del usuario
             tvInicialUsuario.setText(usuario.trim().substring(0, 1).toUpperCase());
         } else {
             tvUsuarioBienvenido.setText("¡Bienvenido/a!");
             tvInicialUsuario.setText("?");
         }
 
-        // Clic en el círculo con la inicial: abre el perfil
         tvInicialUsuario.setOnClickListener(v ->
                 startActivity(new Intent(MainActivity.this, ProfileActivity.class)));
 
-        // --- CLICS DE BÚSQUEDA Y OPCIONES ---
-
-        // Clic en la barra de búsqueda rápida
         if (cardSearch != null) {
-            cardSearch.setOnClickListener(v -> {
-                Intent intent = new Intent(MainActivity.this, ActivityPropiedades.class);
-                startActivity(intent);
-            });
+            cardSearch.setOnClickListener(v ->
+                    startActivity(new Intent(MainActivity.this, ActivityPropiedades.class)));
         }
 
-        // Clic en tarjeta "Casas en venta"
-        if (cardCasas != null) {
-            cardCasas.setOnClickListener(v -> {
-                Intent intent = new Intent(MainActivity.this, ActivityPropiedades.class);
-                intent.putExtra("CATEGORIA", "Casas");
-                startActivity(intent);
-            });
-        }
-
-        // Clic en tarjeta "Lotes y terrenos"
-        if (cardLotes != null) {
-            cardLotes.setOnClickListener(v -> {
-                Intent intent = new Intent(MainActivity.this, ActivityPropiedades.class);
-                intent.putExtra("CATEGORIA", "Lotes");
-                startActivity(intent);
-            });
-        }
-
-        // Clic en tarjeta "Alquileres"
-        if (cardAlquileres != null) {
-            cardAlquileres.setOnClickListener(v -> {
-                Intent intent = new Intent(MainActivity.this, ActivityPropiedades.class);
-                intent.putExtra("CATEGORIA", "Alquileres");
-                startActivity(intent);
-            });
-        }
-
-        // Botón "Escribinos" del footer: abre la pantalla de contacto
         View btnEscribinos = findViewById(R.id.btnEscribinos);
         if (btnEscribinos != null) {
             btnEscribinos.setOnClickListener(v ->
                     startActivity(new Intent(MainActivity.this, contact.class)));
         }
 
-        // Configuración de clics en el menú inferior
         bottomNavigation.setOnItemSelectedListener(item -> {
             int itemId = item.getItemId();
-
             if (itemId == R.id.nav_contacto) {
-                Intent intent = new Intent(MainActivity.this, contact.class);
-                startActivity(intent);
+                startActivity(new Intent(MainActivity.this, contact.class));
                 return true;
             } else if (itemId == R.id.nav_buscar) {
-                Intent intent = new Intent(MainActivity.this, ActivityPropiedades.class);
-                startActivity(intent);
+                startActivity(new Intent(MainActivity.this, ActivityPropiedades.class));
                 return true;
             } else if (itemId == R.id.nav_menu) {
                 return true;
@@ -152,12 +124,84 @@ public class MainActivity extends AppCompatActivity {
                 mostrarMenuDesplegable(viewMas != null ? viewMas : bottomNavigation);
                 return true;
             }
-
             return false;
         });
     }
 
-    // Hace que el carrusel avance solo cada 3 segundos
+    private void cargarPropiedadesDesdeApi() {
+
+        InmueblesApi api = RetrofitClient.getApi();
+
+        api.getInmueblesFiltrados(null, null, null)
+                .enqueue(new Callback<List<Inmueble>>() {
+
+                    @Override
+                    public void onResponse(
+                            Call<List<Inmueble>> call,
+                            Response<List<Inmueble>> response) {
+
+                        if (response.isSuccessful() && response.body() != null) {
+
+                            List<Inmueble> propiedades = response.body();
+
+
+                            if (propiedades.size() > 5) {
+                                propiedades = propiedades.subList(0, 5);
+                            }
+
+                            inmueblesAdapter.actualizarLista(propiedades);
+
+                            if (propiedades.size() > 1) {
+                                iniciarAutoScrollPropiedades();
+                            }
+
+                        } else {
+                            Toast.makeText(MainActivity.this,
+                                    "No se pudieron cargar las propiedades",
+                                    Toast.LENGTH_SHORT).show();
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(
+                            Call<List<Inmueble>> call,
+                            Throwable t) {
+
+                        Toast.makeText(MainActivity.this,
+                                "Error de conexión con el servidor",
+                                Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    private void iniciarAutoScrollPropiedades() {
+
+        if (propiedadesHandler != null && propiedadesRunnable != null) {
+            propiedadesHandler.removeCallbacks(propiedadesRunnable);
+        }
+
+        propiedadesHandler = new Handler();
+
+        propiedadesRunnable = new Runnable() {
+            @Override
+            public void run() {
+
+                int cantidad = inmueblesAdapter.getItemCount();
+
+                if (cantidad > 1) {
+
+                    int siguiente =
+                            (viewPagerPropiedades.getCurrentItem() + 1) % cantidad;
+
+                    viewPagerPropiedades.setCurrentItem(siguiente, true);
+
+                    propiedadesHandler.postDelayed(this, 5000);
+                }
+            }
+        };
+
+        propiedadesHandler.postDelayed(propiedadesRunnable, 5000);
+    }
     private void iniciarAutoScroll(int cantidadImagenes) {
         carruselHandler = new Handler();
         carruselRunnable = new Runnable() {
@@ -174,35 +218,34 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+
+        if (propiedadesHandler != null && propiedadesRunnable != null) {
+            propiedadesHandler.removeCallbacks(propiedadesRunnable);
+        }
+
         if (carruselHandler != null && carruselRunnable != null) {
             carruselHandler.removeCallbacks(carruselRunnable);
         }
     }
 
-    // Método que despliega las opciones del menú emergente
     private void mostrarMenuDesplegable(View anchorView) {
         PopupMenu popup = new PopupMenu(MainActivity.this, anchorView);
         popup.getMenuInflater().inflate(R.menu.menu_mas, popup.getMenu());
 
         popup.setOnMenuItemClickListener(menuItem -> {
             int itemId = menuItem.getItemId();
-
             if (itemId == R.id.sub_nosotros) {
-                Intent intent = new Intent(MainActivity.this, QuienesSomosActivity.class);
-                startActivity(intent);
+                startActivity(new Intent(MainActivity.this, QuienesSomosActivity.class));
                 return true;
             }
             if (itemId == R.id.sub_perfil) {
-                Intent intent = new Intent(MainActivity.this, ProfileActivity.class);
-                startActivity(intent);
+                startActivity(new Intent(MainActivity.this, ProfileActivity.class));
                 return true;
             }
             if (itemId == R.id.sub_favoritos) {
-                Intent intent = new Intent(MainActivity.this, FavoritosActivity.class);
-                startActivity(intent);
+                startActivity(new Intent(MainActivity.this, FavoritosActivity.class));
                 return true;
             }
-
             return false;
         });
 

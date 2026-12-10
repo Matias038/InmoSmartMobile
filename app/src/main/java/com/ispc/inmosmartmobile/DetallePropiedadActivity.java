@@ -7,6 +7,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import android.content.Intent;
 import android.widget.CalendarView;
+import android.widget.ImageButton;
 import android.widget.Spinner;
 import android.view.LayoutInflater;
 import android.os.Bundle;
@@ -14,7 +15,6 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
-import android.content.SharedPreferences;
 
 import java.text.NumberFormat;
 import java.util.ArrayList;
@@ -27,7 +27,8 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 public class DetallePropiedadActivity extends AppCompatActivity {
-    private Button btnFavoritoDetalle, btnAgendarTurno, btnEnviarMensaje;
+    private ImageButton btnFavoritoDetalle;
+    private Button btnAgendarTurno, btnEnviarMensaje;
     private RecyclerView rvCarrusel;
     private TextView tvPrecio, tvDescripcion, tvSuperficie, tvRequisitos;
 
@@ -168,7 +169,6 @@ public class DetallePropiedadActivity extends AppCompatActivity {
         Button btnConfirmar = dialogView.findViewById(R.id.btnConfirmarDialogo);
         Button btnCancelar = dialogView.findViewById(R.id.btnCancelarDialogo);
 
-
         String[] horasDisponibles = {"10:00", "11:30", "14:00", "15:30", "17:00"};
         android.widget.ArrayAdapter<String> adapterHoras = new android.widget.ArrayAdapter<>(
                 this, android.R.layout.simple_spinner_dropdown_item, horasDisponibles);
@@ -248,11 +248,11 @@ public class DetallePropiedadActivity extends AppCompatActivity {
 
     private void actualizarEstadoBoton() {
         if (esFavorito) {
-            btnFavoritoDetalle.setText("Quitar de Favoritos");
-            btnFavoritoDetalle.setCompoundDrawablesWithIntrinsicBounds(R.drawable.favorite_filled, 0, 0, 0);
+            btnFavoritoDetalle.setImageResource(R.drawable.favorite_filled);
+            btnFavoritoDetalle.setContentDescription("Quitar de favoritos");
         } else {
-            btnFavoritoDetalle.setText("Agregar a Favoritos");
-            btnFavoritoDetalle.setCompoundDrawablesWithIntrinsicBounds(R.drawable.favorite, 0, 0, 0);
+            btnFavoritoDetalle.setImageResource(R.drawable.favorite);
+            btnFavoritoDetalle.setContentDescription("Agregar a favoritos");
         }
     }
 }
