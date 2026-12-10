@@ -11,6 +11,7 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
+import com.bumptech.glide.Glide;
 
 public class FavoritoAdapter extends RecyclerView.Adapter<FavoritoAdapter.FavoritoViewHolder> {
 
@@ -37,7 +38,11 @@ public class FavoritoAdapter extends RecyclerView.Adapter<FavoritoAdapter.Favori
     @Override
     public void onBindViewHolder(@NonNull FavoritoViewHolder holder, int position) {
         Favorito favorito = favoritos.get(position);
-        holder.imgFavorito.setImageResource(favorito.getImagen());
+        Glide.with(holder.imgFavorito.getContext())
+                .load(favorito.getImagen())
+                .placeholder(android.R.drawable.ic_menu_gallery)
+                .error(android.R.drawable.ic_menu_gallery)
+                .into(holder.imgFavorito);
         holder.tvTitulo.setText(favorito.getTitulo());
         holder.tvPrecio.setText(favorito.getPrecio());
 

@@ -81,15 +81,17 @@ public class FavoritosActivity extends AppCompatActivity {
 
                         String titulo = "Propiedad #" + idPropiedad;
                         String precio = "$ 0";
+                        String imagen = null ;
 
                         if (detalle != null) {
                             titulo = detalle.getTitulo() != null ? detalle.getTitulo() : "Propiedad #" + idPropiedad;
                             precio = "$ " + detalle.getPrecio();
+                            imagen = detalle.getImagen1();
                         }
 
                         int foto = android.R.drawable.ic_menu_gallery;
 
-                        favoritos.add(new Favorito(idPropiedad, titulo, precio, foto));
+                        favoritos.add(new Favorito(idPropiedad, titulo, precio, imagen));
                     }
 
                     adapter.notifyDataSetChanged();
