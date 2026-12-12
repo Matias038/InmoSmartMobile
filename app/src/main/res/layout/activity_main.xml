@@ -194,177 +194,42 @@
             </LinearLayout>
 
             <!-- SECCIÓN 2: Título Opciones -->
-
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginBottom="8dp"
-                android:text="Explora nuestras opciones"
+                android:layout_marginBottom="12dp"
+                android:text="Propiedades destacadas"
                 android:textColor="@color/texto_principal"
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
-            <!-- TARJETA 1: Casas en venta -->
-            <androidx.cardview.widget.CardView
-                android:id="@+id/cardCasas"
+            <!-- CARRUSEL DE PROPIEDADES -->
+            <androidx.viewpager2.widget.ViewPager2
+                android:id="@+id/viewPagerPropiedades"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="24dp"
-                android:layout_marginEnd="24dp"
-                android:clickable="false"
-                android:focusable="false"
-                android:foreground="?android:attr/selectableItemBackground"
-                app:cardBackgroundColor="@color/white"
-                android:layout_marginBottom="20dp"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="4dp">
+                android:layout_height="280dp"
+                android:layout_marginStart="20dp"
+                android:layout_marginEnd="20dp"
+                android:clipToPadding="false"
+                android:clipChildren="false" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <ImageView
-                        android:id="@+id/imgCasaVenta"
-                        android:layout_width="match_parent"
-                        android:layout_height="150dp"
-                        android:contentDescription="Imagen de casas en venta"
-                        android:scaleType="centerCrop"
-                        android:src="@drawable/casa" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:text="Casas en venta"
-                        android:textColor="@color/texto_tarjeta"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/btnVerCasas"
-                        android:layout_width="wrap_content"
-                        android:layout_height="48dp"
-                        android:layout_marginTop="8dp"
-                        android:backgroundTint="@color/button_blue"
-                        android:clickable="false"
-                        android:focusable="false"
-                        android:text="Ver propiedades"
-                        android:textAllCaps="false"
-                        android:textColor="@color/white"
-                        android:textSize="12sp" />
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-            <!-- TARJETA 2: Lotes y terrenos -->
-            <androidx.cardview.widget.CardView
-                android:id="@+id/cardLotes"
+            <!-- INDICADORES DE PROPIEDADES -->
+            <com.google.android.material.tabs.TabLayout
+                android:id="@+id/tabPropiedadesIndicator"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="24dp"
-                android:layout_marginEnd="24dp"
-                android:clickable="false"
-                android:focusable="false"
-                android:foreground="?android:attr/selectableItemBackground"
-                app:cardBackgroundColor="@color/white"
+                android:layout_height="24dp"
+                android:layout_marginTop="8dp"
                 android:layout_marginBottom="20dp"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="4dp">
+                android:background="@android:color/transparent"
+                app:tabBackground="@drawable/tab_selector_dot"
+                app:tabGravity="center"
+                app:tabIndicatorHeight="0dp"
+                app:tabMinWidth="16dp"
+                app:tabMaxWidth="16dp"
+                app:tabPaddingStart="2dp"
+                app:tabPaddingEnd="2dp" />
 
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <ImageView
-                        android:id="@+id/imgLotes"
-                        android:layout_width="match_parent"
-                        android:layout_height="150dp"
-                        android:contentDescription="Imagen de lotes y terrenos"
-                        android:scaleType="centerCrop"
-                        android:src="@drawable/terreno" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:text="Lotes y terrenos en venta"
-                        android:textColor="@color/texto_tarjeta"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/btnVerLotes"
-                        android:layout_width="wrap_content"
-                        android:layout_height="48dp"
-                        android:layout_marginTop="8dp"
-                        android:backgroundTint="@color/button_blue"
-                        android:clickable="false"
-                        android:focusable="false"
-                        android:text="Ver propiedades"
-                        android:textAllCaps="false"
-                        android:textColor="@color/white"
-                        android:textSize="12sp" />
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-            <!-- TARJETA 3: Alquileres -->
-            <androidx.cardview.widget.CardView
-                android:id="@+id/cardAlquileres"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="24dp"
-                android:layout_marginEnd="24dp"
-                android:layout_marginBottom="20dp"
-                android:clickable="false"
-                android:focusable="false"
-                android:foreground="?android:attr/selectableItemBackground"
-                app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="12dp"
-                app:cardElevation="4dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <ImageView
-                        android:id="@+id/imgAlquileres"
-                        android:layout_width="match_parent"
-                        android:layout_height="150dp"
-                        android:contentDescription="Imagen de alquileres"
-                        android:scaleType="centerCrop"
-                        android:src="@drawable/alquiler" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:text="Alquileres"
-                        android:textColor="@color/texto_tarjeta"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <Button
-                        android:id="@+id/btnVerAlquileres"
-                        android:layout_width="wrap_content"
-                        android:layout_height="48dp"
-                        android:layout_marginTop="8dp"
-                        android:backgroundTint="@color/button_blue"
-                        android:clickable="false"
-                        android:focusable="false"
-                        android:text="Ver propiedades"
-                        android:textAllCaps="false"
-                        android:textColor="@color/white"
-                        android:textSize="12sp" />
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-            <!-- SECCIÓN 3: Footer Oscuro -->
             <!-- SECCIÓN 3: Footer -->
             <LinearLayout
                 android:layout_width="match_parent"

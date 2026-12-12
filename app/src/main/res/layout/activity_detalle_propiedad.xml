@@ -51,16 +51,18 @@
                     android:orientation="horizontal" />
 
                 <!--Boton favorito-->
-                <Button
+                <ImageButton
                     android:id="@+id/btnFavoritoDetalle"
                     android:layout_width="44dp"
                     android:layout_height="44dp"
                     android:layout_gravity="top|end"
                     android:layout_marginTop="12dp"
                     android:layout_marginEnd="12dp"
-                    android:background="@drawable/favorite"
+                    android:background="@android:color/transparent"
                     android:contentDescription="Agregar a favoritos"
-                    android:padding="10dp" />
+                    android:padding="8dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/favorite" />
 
             </FrameLayout>
 
